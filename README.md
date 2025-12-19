@@ -1,4 +1,4 @@
-# Pipeline de Extração de Dados com Calamine
+# calamine-excel-pipeline
 
 Pipeline robusto e eficiente para extração automatizada de dados de sistemas web, com processamento paralelo e tratamento avançado de planilhas Excel usando a biblioteca Calamine.
 
@@ -55,7 +55,7 @@ Este pipeline:
 ## Arquitetura
 
 ```
-project-automacao/
+calamine-excel-pipeline/
 ├── config/
 │   └── settings.py          # Configurações centralizadas
 ├── src/
@@ -69,75 +69,6 @@ project-automacao/
 ├── requirements.txt
 ├── .env.example
 └── README.md
-```
-
-## Instalação
-
-### Pré-requisitos
-
-- Python 3.8+
-- pip
-
-### Setup
-
-```bash
-# 1. Clone o repositório
-git clone <seu-repositorio>
-cd project-automacao
-
-# 2. Crie ambiente virtual
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate  # Windows
-
-# 3. Instale dependências
-pip install -r requirements.txt
-
-# 4. Configure variáveis de ambiente
-cp .env.example .env
-# Edite o arquivo .env com suas credenciais
-```
-
-### Configuração do .env
-
-```env
-API_EMAIL=seu_email@exemplo.com
-API_PASSWORD=sua_senha_segura
-BASE_URL=https://seu-sistema.com
-LOGIN_ENDPOINT=/login
-DATA_INICIO=01/01/2025
-DATA_FIM=31/12/2025
-MAX_WORKERS=4
-LOJA_IDS=LOJA1,LOJA2,LOJA3
-```
-
-## Uso
-
-### Execução Básica
-
-```bash
-python main.py
-```
-
-### Execução Programática
-
-```python
-from src.pipeline import executar_pipeline
-
-df = executar_pipeline(
-    email="user@example.com",
-    senha="password",
-    base_url="https://sistema.com",
-    login_endpoint="/login",
-    loja_ids=["LOJA1", "LOJA2"],
-    data_inicio="01/01/2025",
-    data_fim="31/12/2025",
-    max_workers=4,
-    timeout=(15, 180)
-)
-
-print(df.head())
 ```
 
 ## Fluxo do Pipeline
@@ -254,70 +185,12 @@ df = pd.read_excel('corrupted.xlsx', engine='calamine')
 # Sucesso! ✓
 ```
 
-**Vantagens:**
+### Vantagens
+
 - Escrita em Rust (compilada, não interpretada)
 - Algoritmos otimizados para parsing de XML
 - Recuperação inteligente de erros
 - Menor consumo de memória
-
-## Boas Práticas Implementadas
-
-- ✅ **Separação de responsabilidades** (auth, session, extractor, pipeline)
-- ✅ **Configuração via ambiente** (.env)
-- ✅ **Type hints** em funções críticas
-- ✅ **Logging estruturado** com identificação de contexto
-- ✅ **Tratamento de exceções** granular
-- ✅ **Docstrings** detalhadas
-- ✅ **Segurança**: .gitignore protege credenciais
-
-## Troubleshooting
-
-### Erro: "Token CSRF não encontrado"
-
-**Causa**: Estrutura HTML do site mudou
-**Solução**: Verifique o seletor em `auth.py` e `extractor.py`
-
-```python
-# Pode precisar ajustar para:
-token = soup.find("input", {"name": "csrf_token"})
-# ou
-token = soup.select_one('meta[name="csrf-token"]')
-```
-
-### Erro: "Planilha corrompida"
-
-**Causa**: Engine tradicional não consegue processar
-**Solução**: Já usa Calamine! Se persistir:
-
-```python
-# Tente diferentes engines:
-df = pd.read_excel(content, engine='calamine')  # Primeira opção
-df = pd.read_excel(content, engine='openpyxl')  # Fallback
-```
-
-### Performance Lenta
-
-**Soluções:**
-1. Aumente `MAX_WORKERS` no .env (cuidado com rate limiting)
-2. Aumente timeouts se houver muitos retries
-3. Verifique latência de rede
-
-## Métricas de Sucesso
-
-Em ambiente de produção (17 lojas, ~16 planilhas):
-
-- **Tempo médio**: 2m 15s
-- **Taxa de sucesso**: 98.5%
-- **Registros processados**: ~50.000/execução
-- **Uptime**: 99.2% (falhas por instabilidade do servidor remoto)
-
-## Próximos Passos
-
-- [ ] Adicionar cache local de planilhas
-- [ ] Implementar detecção de duplicatas
-- [ ] Dashboard de monitoramento
-- [ ] Suporte a múltiplos formatos (CSV, JSON)
-- [ ] Containerização (Docker)
 
 ## Licença
 
@@ -326,4 +199,3 @@ MIT License
 ## Autor
 
 Desenvolvido para demonstrar arquitetura robusta de pipelines de automação web.
-# calamine-excel-pipeline
